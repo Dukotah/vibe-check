@@ -1,0 +1,56 @@
+{
+  "name": "vibe-check",
+  "version": "0.1.0",
+  "description": "Vibe check your site before you ship it. A CLI + GitHub Action that catches the ADA/WCAG, privacy, and SEO gaps that AI-generated and no-code sites ship with — and fails your CI before a demand letter does.",
+  "type": "module",
+  "bin": {
+    "vibe-check": "bin/vibe-check.js",
+    "vibecheck": "bin/vibe-check.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "selfcheck": "node bin/vibe-check.js ./examples/sample.html"
+  },
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "ada",
+    "wcag",
+    "seo",
+    "privacy",
+    "gdpr",
+    "ci",
+    "github-action",
+    "linter",
+    "audit",
+    "vibe-coding",
+    "no-code",
+    "sarif"
+  ],
+  "author": "Dukotah Hutcheon",
+  "license": "MIT",
+  "homepage": "https://github.com/Dukotah/vibe-check#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dukotah/vibe-check.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Dukotah/vibe-check/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "linkedom": "^0.18.5"
+  }
+}

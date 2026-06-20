@@ -1,0 +1,28 @@
+# Copy this into .github/workflows/vibe-check.yml in your own repo.
+name: vibe-check
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write   # needed to upload results to the Security tab
+
+jobs:
+  vibe-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Audit a live URL...
+      - uses: Dukotah/vibe-check@v1
+        with:
+          target: https://your-site.com
+          fail-on: error        # error | warning | never
+          min-score: 70         # optional: also fail below this health score
+
+      # ...or audit a build output before you deploy:
+      # - uses: Dukotah/vibe-check@v1
+      #   with:
+      #     target: ./dist/index.html

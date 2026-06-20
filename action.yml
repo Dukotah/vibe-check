@@ -1,0 +1,60 @@
+name: "vibe-check"
+description: "Vibe check your site for the ADA/WCAG, privacy, and SEO gaps that get sites sued — and fail the build before a demand letter does."
+branding:
+  icon: "check-circle"
+  color: "purple"
+
+inputs:
+  target:
+    description: "URL (https://…) or local HTML file/path to audit."
+    required: true
+  fail-on:
+    description: "Fail the job on findings at/above this level: error | warning | never."
+    required: false
+    default: "error"
+  min-score:
+    description: "Also fail if the health score is below this number (0-100). Empty = disabled."
+    required: false
+    default: ""
+  upload-sarif:
+    description: "Upload results to the GitHub Security tab (code scanning)."
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Install vibe-check
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --omit=dev || npm install --omit=dev
+
+    - name: Run vibe-check
+      id: run
+      shell: bash
+      run: |
+        set +e
+        node "${{ github.action_path }}/bin/vibe-check.js" "${{ inputs.target }}" \
+          --format sarif --output "$RUNNER_TEMP/vibe-check.sarif" \
+          --fail-on "${{ inputs.fail-on }}" \
+          ${{ inputs.min-score != '' && format('--min-score {0}', inputs.min-score) || '' }} \
+          --annotate --summary
+        echo "exit=$?" >> "$GITHUB_OUTPUT"
+        # Also print the human report to the log.
+        node "${{ github.action_path }}/bin/vibe-check.js" "${{ inputs.target }}" --fail-on never || true
+
+    - name: Upload SARIF
+      if: ${{ inputs.upload-sarif == 'true' && always() }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ runner.temp }}/vibe-check.sarif
+        category: vibe-check
+
+    - name: Enforce gate
+      shell: bash
+      run: exit ${{ steps.run.outputs.exit }}
